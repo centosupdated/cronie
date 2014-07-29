@@ -6,7 +6,7 @@
 Summary:   Cron daemon for executing programs at set times
 Name:      cronie
 Version:   1.4.11
-Release:   11%{?dist}
+Release:   13%{?dist}
 License:   MIT and BSD and ISC and GPLv2+
 Group:     System Environment/Base
 URL:       https://fedorahosted.org/cronie
@@ -16,6 +16,7 @@ Patch1:    cronie-1.4.11-fcntl_locking.patch
 Patch2:    cronie-1.4.11-pamenv.patch
 Patch3:    cronie-1.4.11-man-debug.patch
 Patch4:    cronie-check-config-param.patch
+Patch5:    cronie-unitfile.patch
 
 Requires:  dailyjobs
 
@@ -85,6 +86,7 @@ extra features.
 %patch2 -p1
 %patch3 -p1
 %patch4 -p1
+%patch5 -p1
 
 %build
 %configure \
@@ -209,6 +211,14 @@ exit 0
 %attr(0644,root,root) %{_sysconfdir}/cron.d/dailyjobs
 
 %changelog
+* Mon Jul  7 2014 Marcela Mašláňová <mmaslano@redhat.com> - 1.4.11-13
+- reload in unit file was still missing
+- Related: rhbz#1114815
+
+* Fri Jul  4 2014 Marcela Mašláňová <mmaslano@redhat.com> - 1.4.11-12
+- reload in unit file was missing
+- Resolves: rhbz#1114815
+
 * Mon Jan 27 2014 Marcela Mašláňová <mmaslano@redhat.com> - 1.4.11-11
 - now it's work even on ppc64, all checks working correctly
 - Related: rhbz#1031384
