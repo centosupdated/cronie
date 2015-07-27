@@ -6,7 +6,7 @@
 Summary:   Cron daemon for executing programs at set times
 Name:      cronie
 Version:   1.4.11
-Release:   13%{?dist}
+Release:   14%{?dist}
 License:   MIT and BSD and ISC and GPLv2+
 Group:     System Environment/Base
 URL:       https://fedorahosted.org/cronie
@@ -17,6 +17,8 @@ Patch2:    cronie-1.4.11-pamenv.patch
 Patch3:    cronie-1.4.11-man-debug.patch
 Patch4:    cronie-check-config-param.patch
 Patch5:    cronie-unitfile.patch
+Patch6:    cronie-1.4.11-refresh-users.patch
+Patch7:    cronie-1.4.11-shutdown-msg.patch
 
 Requires:  dailyjobs
 
@@ -81,12 +83,14 @@ extra features.
 
 %prep
 %setup -q
-%patch0 -p1
-%patch1 -p1
-%patch2 -p1
-%patch3 -p1
-%patch4 -p1
-%patch5 -p1
+%patch0 -p1 -b .systemd
+%patch1 -p1 -b .locking
+%patch2 -p1 -b .pamenv
+%patch3 -p1 -b .man-debug
+%patch4 -p1 -b .check-config
+%patch5 -p1 -b .unitfile
+%patch6 -p1 -b .refresh-users
+%patch7 -p1 -b .shutdown-msg
 
 %build
 %configure \
@@ -193,7 +197,7 @@ exit 0
 %endif
 %attr(0600,root,root) %config(noreplace) %{_sysconfdir}/sysconfig/crond
 %attr(0600,root,root) %config(noreplace) %{_sysconfdir}/cron.deny
-%attr(0644,root,root) %{_sysconfdir}/cron.d/0hourly
+%attr(0644,root,root) %config(noreplace) %{_sysconfdir}/cron.d/0hourly
 %attr(0644,root,root) /usr/lib/systemd/system/crond.service
 
 %files anacron
@@ -201,16 +205,21 @@ exit 0
 %attr(0755,root,root) %{_sysconfdir}/cron.hourly/0anacron
 %attr(0600,root,root) %config(noreplace) %{_sysconfdir}/anacrontab
 %dir /var/spool/anacron
-%ghost %verify(not md5 size mtime) /var/spool/anacron/cron.daily
-%ghost %verify(not md5 size mtime) /var/spool/anacron/cron.weekly
-%ghost %verify(not md5 size mtime) /var/spool/anacron/cron.monthly
+%ghost %attr(0600,root,root) %verify(not md5 size mtime) /var/spool/anacron/cron.daily
+%ghost %attr(0600,root,root) %verify(not md5 size mtime) /var/spool/anacron/cron.weekly
+%ghost %attr(0600,root,root) %verify(not md5 size mtime) /var/spool/anacron/cron.monthly
 %{_mandir}/man5/anacrontab.*
 %{_mandir}/man8/anacron.*
 
 %files noanacron
-%attr(0644,root,root) %{_sysconfdir}/cron.d/dailyjobs
+%attr(0644,root,root) %config(noreplace) %{_sysconfdir}/cron.d/dailyjobs
 
 %changelog
+* Tue Apr 21 2015 Tomáš Mráz <tmraz@redhat.com> - 1.4.11-14
+- mark the 0hourly and dailyjobs crontabs as config
+- properly handle users for whose getpwnam() returns NULL temporarily
+- log when crond is shutting down
+
 * Mon Jul  7 2014 Marcela Mašláňová <mmaslano@redhat.com> - 1.4.11-13
 - reload in unit file was still missing
 - Related: rhbz#1114815
