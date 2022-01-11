@@ -6,7 +6,7 @@
 Summary:   Cron daemon for executing programs at set times
 Name:      cronie
 Version:   1.4.11
-Release:   23%{?dist}
+Release:   24%{?dist}
 License:   MIT and BSD and ISC and GPLv2+
 Group:     System Environment/Base
 URL:       https://github.com/cronie-crond/cronie
@@ -31,6 +31,7 @@ Patch15:   cronie-1.4.11-race-on-crontab-modification.patch
 Patch16:   cronie-1.4.11-inherit-path.patch
 Patch17:   cronie-1.4.11-smartcard-auth.patch
 Patch18:   cronie-1.4.11-restart-on-failure.patch
+Patch19:   cronie-1.4.11-getdtablesize-in-containers.patch
 
 Requires:  dailyjobs
 
@@ -114,6 +115,7 @@ extra features.
 %patch16 -p1 -b .inherit-path
 %patch17 -p1 -b .smartcard-auth
 %patch18 -p1 -b .restart
+%patch19 -p1 -b .getdtablesize
 
 %build
 %configure \
@@ -238,6 +240,11 @@ exit 0
 %attr(0644,root,root) %config(noreplace) %{_sysconfdir}/cron.d/dailyjobs
 
 %changelog
+* Mon Nov 29 2021 Jan Staněk <jstanek@redhat.com> - 1.4.11-24
+- Limit memory allocated for file descriptors
+  Backports https://github.com/cronie-crond/cronie/commit/584911514ce6aa2f16e1d79431bac816ea62cb2c
+  Resolves: rhbz#2026289
+
 * Wed Feb 13 2019 Marcel Plch <mplch@redhat.com> - 1.4.11-23
 - Make cronie restart on failure
 - Resolves: rhbz#1651730
@@ -313,7 +320,7 @@ exit 0
 - Mass rebuild 2013-12-27
 
 * Tue Oct 15 2013 Marcela Mašláňová <mmaslano@redhat.com> - 1.4.11-5
-- Cronie doesn't work when is executed as stand alone without systemd (for 
+- Cronie doesn't work when is executed as stand alone without systemd (for
   debuging issues)
 - Fix another permission, hopefully all now.
 - Resolves: rhbz#1012420, rhbz#1015567
@@ -433,7 +440,7 @@ exit 0
 - update to 1.4.6
 
 * Fri Aug 13 2010 Marcela Mašláňová <mmaslano@redhat.com> - 1.4.5-4
-- 623908 fix fd leak in anacron, which caused denail of prelink 
+- 623908 fix fd leak in anacron, which caused denail of prelink
   and others
 
 * Mon Aug  9 2010 Marcela Mašláňová <mmaslano@redhat.com> - 1.4.5-2
@@ -509,7 +516,7 @@ exit 0
 - add sendmail file into requirement, cause it's needed some MTA
 
 * Thu Sep 18 2008 Marcela Maslanova <mmaslano@redhat.com> - 1.2-2
-- 462252  /etc/sysconfig/crond does not need to be executable 
+- 462252  /etc/sysconfig/crond does not need to be executable
 
 * Thu Jun 26 2008 Marcela Maslanova <mmaslano@redhat.com> - 1.2-1
 - update to 1.2
@@ -536,7 +543,7 @@ exit 0
 - 431366 after reboot wasn't cron in chkconfig
 
 * Tue Feb  5 2008 Marcela Maslanova <mmaslano@redhat.com> - 1.0-3
-- 431366 trigger part => after update from vixie-cron on cronie will 
+- 431366 trigger part => after update from vixie-cron on cronie will
 	be daemon running.
 
 * Wed Jan 30 2008 Marcela Maslanova <mmaslano@redhat.com> - 1.0-2
