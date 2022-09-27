@@ -6,7 +6,7 @@
 Summary:   Cron daemon for executing programs at set times
 Name:      cronie
 Version:   1.5.2
-Release:   6%{?dist}
+Release:   8%{?dist}
 License:   MIT and BSD and ISC and GPLv2+
 Group:     System Environment/Base
 URL:       https://github.com/cronie-crond/cronie
@@ -48,6 +48,11 @@ Patch3:     cronie-1.5.2-restart-on-failure.patch
 Patch4:     cronie-1.5.2-create-pid-files.patch
 # Use system-auth in PAM (rhbz#2005526)
 Patch5:     cronie-1.5.2-use-pam-system-auth.patch
+# Add support for "~" ("random within range") + regression fixing patches (rhbz#1832510)
+Patch6:     0001-Add-random-within-range-operator.patch
+Patch7:     0002-get_number-Add-missing-NUL-termination-for-the-scann.patch
+Patch8:     0003-Fix-regression-in-handling-x-crontab-entries.patch
+Patch9:     0004-Fix-regression-in-handling-1-5-crontab-entries.patch
 
 %description
 Cronie contains the standard UNIX daemon crond that runs specified programs at
@@ -96,6 +101,10 @@ extra features.
 %patch3 -p1
 %patch4 -p1
 %patch5 -p1
+%patch6 -p1
+%patch7 -p1
+%patch8 -p1
+%patch9 -p1
 
 %build
 %configure \
@@ -205,7 +214,7 @@ exit 0
 %attr(0644,root,root) %config(noreplace) %{_sysconfdir}/pam.d/crond
 %endif
 %config(noreplace) %{_sysconfdir}/sysconfig/crond
-%config(noreplace) %{_sysconfdir}/cron.deny
+%config(noreplace,missingok) %{_sysconfdir}/cron.deny
 %attr(0644,root,root) %config(noreplace) %{_sysconfdir}/cron.d/0hourly
 %attr(0644,root,root) /lib/systemd/system/crond.service
 
@@ -224,6 +233,13 @@ exit 0
 %attr(0644,root,root) %config(noreplace) %{_sysconfdir}/cron.d/dailyjobs
 
 %changelog
+* Mon Jul 11 2022 Jan Staněk <jstanek@redhat.com> - 1.5.2-8
+- Set 'missingok' for /etc/cron.deny to not recreate it on update
+
+* Mon May 02 2022 Ondřej Pohořelský <opohorel@redhat.com> - 1.5.2-7
+ - Add support for "~" ("random within range") 
+  Resolves: rhbz#1832510
+ 
 * Mon Sep 20 2021 Jan Staněk <jstanek@redhat.com> - 1.5.2-6
 - Use system-auth for PAM authentication
   Resolves: rhbz#2005526
