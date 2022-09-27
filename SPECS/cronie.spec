@@ -6,12 +6,17 @@
 Summary:   Cron daemon for executing programs at set times
 Name:      cronie
 Version:   1.5.7
-Release:   5%{?dist}
+Release:   8%{?dist}
 License:   MIT and BSD and ISC and GPLv2+
 URL:       https://github.com/cronie-crond/cronie
 Source0:   https://github.com/cronie-crond/cronie/releases/download/cronie-%{version}/cronie-%{version}.tar.gz
 
 Patch:     0001-Address-issues-found-by-coverity-scan.patch
+# Add support for "~" ("random within range") + regression fixing patches (rhbz#2090691)
+Patch:     0002-Add-random-within-range-operator.patch
+Patch:     0003-get_number-Add-missing-NUL-termination-for-the-scann.patch
+Patch:     0004-Fix-regression-in-handling-x-crontab-entries.patch
+Patch:     0005-Fix-regression-in-handling-1-5-crontab-entries.patch
 
 Requires:  dailyjobs
 
@@ -187,7 +192,7 @@ exit 0
 %attr(0644,root,root) %config(noreplace) %{_sysconfdir}/pam.d/crond
 %endif
 %config(noreplace) %{_sysconfdir}/sysconfig/crond
-%config(noreplace) %{_sysconfdir}/cron.deny
+%config(noreplace,missingok) %{_sysconfdir}/cron.deny
 %attr(0644,root,root) %config(noreplace) %{_sysconfdir}/cron.d/0hourly
 %attr(0644,root,root) /usr/lib/systemd/system/crond.service
 
@@ -206,6 +211,17 @@ exit 0
 %attr(0644,root,root) %config(noreplace) %{_sysconfdir}/cron.d/dailyjobs
 
 %changelog
+* Mon Jul 11 2022 Jan Staněk <jstanek@redhat.com> - 1.5.7-8
+- Set 'missingok' for /etc/cron.deny to not recreate it on update
+
+* Tue May 31 2022 Ondřej Pohořelský <opohorel@redhat.com> - 1.5.7-7
+- Add gating.yaml
+  Related: rhbz#2090691
+
+* Fri May 27 2022 Ondřej Pohořelský <opohorel@redhat.com> - 1.5.7-6
+- Add support for "~" ("random within range")
+  Resolves: rhbz#2090691
+
 * Mon Aug 09 2021 Mohan Boddu <mboddu@redhat.com> - 1.5.7-5
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
